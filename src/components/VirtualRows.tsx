@@ -11,6 +11,7 @@ import {
   type VirtualizerOptions,
 } from "~/lib/tanstack/virtual";
 import { Hairline } from "./Chrome";
+import { refWithCleanup } from "~/lib/refs";
 
 /**
  * The nearest ancestor that scrolls, or nothing if the page does.
@@ -172,7 +173,7 @@ export function VirtualRows<T>(props: {
                the row later changes size. It reads the index off the
                element, so it must observe only after the attributes are on -
                which holds here, since nothing fires before layout. */
-            ref={(el) => {
+            ref={refWithCleanup<HTMLDivElement>((el) => {
               if (typeof ResizeObserver === "undefined") {
                 queueMicrotask(() => virtualizer.measureElement(el));
                 return;
@@ -181,8 +182,8 @@ export function VirtualRows<T>(props: {
                 if (el.isConnected) virtualizer.measureElement(el);
               });
               watcher.observe(el);
-              onCleanup(() => watcher.disconnect());
-            }}
+              return () => watcher.disconnect();
+            })}
             class="absolute left-0 top-0 w-full"
             style={{ transform: `translateY(${item.start - margin()}px)` }}
           >

@@ -574,7 +574,7 @@ export default function Search() {
                   <SearchIcon size={17} />
                 </span>
                 <input
-                  ref={(el: HTMLInputElement) => {
+                  ref={(() => {
                     /* A window with a real keyboard should not ask for a click
                      before it will take a letter. Focusing raises no keyboard on
                      a phone because no phone is this wide. Once the database
@@ -582,19 +582,28 @@ export default function Search() {
                      runs while the database is still loading and the screen is
                      held off the page, and focusing a node that is not in the
                      document does nothing. An effect that reads the database is
-                     held with the screen and runs once it is on the page. */
+                     held with the screen and runs once it is on the page.
+
+                     The effect is made here, in the scope rendering the field,
+                     and the ref only hands it the element: Solid 2 runs a ref
+                     callback like an effect's callback, which owns nothing and
+                     may not create an effect of its own. */
+                    let field: HTMLInputElement | undefined;
                     createEffect(
                       () => db(),
                       () => {
-                        if (!window.matchMedia("(min-width: 64rem)").matches) return;
-                        el.focus();
+                        if (!field || !window.matchMedia("(min-width: 64rem)").matches) return;
+                        field.focus();
                         /* The screen opening is not a rider reaching for the
                            field, so this focus does not bring the history up
                            over the dial. A click on the field does. */
                         setTyping(false);
                       },
                     );
-                  }}
+                    return (el: HTMLInputElement) => {
+                      field = el;
+                    };
+                  })()}
                   value={query()}
                   onInput={(e) => setQuery(e.currentTarget.value)}
                   /* The field takes real typing at every width - stop names and

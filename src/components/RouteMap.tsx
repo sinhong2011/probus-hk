@@ -1394,22 +1394,6 @@ export function RouteMap(props: {
     if (instance && me) instance.easeTo({ center: [me.lng, me.lat], zoom: 15, duration: 500 });
   };
 
-  /*
-   * The opened-out map rests a sheet over its foot and runs under the
-   * notch: the bottom control column lifts clear of the one, the top
-   * column drops clear of the other. Styling the columns styles everything
-   * standing in them at once.
-   */
-  createEffect(
-    () => ({ mount: corner(), up: expanded(), height: sheetHeight() }),
-    ({ mount, up, height }) => {
-      if (!mount) return;
-      mount.style.bottom = up ? `${height}px` : "";
-      const tops = mount.parentElement?.querySelector<HTMLElement>(".maplibregl-ctrl-top-left");
-      if (tops) tops.style.top = up ? "max(0px, calc(env(safe-area-inset-top) - 10px))" : "";
-    },
-  );
-
   /**
    * Take me to the bus - and, pressed again, to the one behind it.
    *
@@ -1478,6 +1462,25 @@ export function RouteMap(props: {
     if (listSnap() <= 0) return SHEET_PEEK;
     return Math.round(container.clientHeight * (listSnap() >= 2 ? SHEET_TALL : SHEET_MID));
   };
+
+  /*
+   * The opened-out map rests a sheet over its foot and runs under the
+   * notch: the bottom control column lifts clear of the one, the top
+   * column drops clear of the other. Styling the columns styles everything
+   * standing in them at once.
+   *
+   * Below `sheetHeight`, not above it: the effect reads it the moment it is
+   * made, and a `const` read before its line is a ReferenceError.
+   */
+  createEffect(
+    () => ({ mount: corner(), up: expanded(), height: sheetHeight() }),
+    ({ mount, up, height }) => {
+      if (!mount) return;
+      mount.style.bottom = up ? `${height}px` : "";
+      const tops = mount.parentElement?.querySelector<HTMLElement>(".maplibregl-ctrl-top-left");
+      if (tops) tops.style.top = up ? "max(0px, calc(env(safe-area-inset-top) - 10px))" : "";
+    },
+  );
 
   /** Room for the sheet at the bottom, when there is a sheet. */
   const framePadding = (edge: number) =>

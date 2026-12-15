@@ -1,5 +1,6 @@
-import { Show, createEffect, createSignal, onCleanup } from "solid-js";
+import { Show, createEffect, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { refWithCleanup } from "~/lib/refs";
 
 /**
  * The shape every screen shares.
@@ -66,12 +67,13 @@ export function Page(props: {
   /* How tall the dock is right now - it changes when the keypad hides for
      the system keyboard - so the spacer under the page can match it. */
   const [dockHeight, setDockHeight] = createSignal(0, { ownedWrite: true });
-  const watchDock = (el: HTMLElement) => {
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setDockHeight(el.offsetHeight));
-    observer.observe(el);
-    onCleanup(() => observer.disconnect());
-  };
+  const watchDock = () =>
+    refWithCleanup<HTMLElement>((el) => {
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(() => setDockHeight(el.offsetHeight));
+      observer.observe(el);
+      return () => observer.disconnect();
+    });
 
   return (
     <div
@@ -105,7 +107,7 @@ export function Page(props: {
        * measured height so the page's last row can still scroll clear of it.
        */}
       <Show when={props.dock}>
-        <div ref={watchDock} class="fixed inset-x-0 bottom-[var(--tabbar-height)] z-20 lg:hidden">
+        <div ref={watchDock()} class="fixed inset-x-0 bottom-[var(--tabbar-height)] z-20 lg:hidden">
           {props.dock}
         </div>
         <div class="shrink-0 lg:hidden" style={{ height: `${dockHeight()}px` }} />

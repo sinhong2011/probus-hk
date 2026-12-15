@@ -1,4 +1,4 @@
-import { For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   LIGHT_RAIL,
@@ -48,6 +48,7 @@ import { lineName, lineRank } from "~/data/rail";
 import { ExpandIcon, MinusIcon, PlusIcon } from "~/components/Icons";
 import { pick, stripStopCode, t, type Lang } from "~/lib/i18n";
 import { OPERATORS, plateStyle } from "~/lib/operators";
+import { refWithCleanup } from "~/lib/refs";
 
 /**
  * The railway as a diagram you can touch.
@@ -203,13 +204,14 @@ export function RailDiagram(props: {
     setView({ x: cx - w / s / 2, y: cy - h / s / 2, w: w / s, h: h / s });
   };
 
-  const watch = (el: HTMLDivElement) => {
-    frame = el;
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
-    observer.observe(el);
-    onCleanup(() => observer.disconnect());
-  };
+  const watch = () =>
+    refWithCleanup<HTMLDivElement>((el) => {
+      frame = el;
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
+      observer.observe(el);
+      return () => observer.disconnect();
+    });
 
   /** Where a client point lands on the diagram, letterboxing accounted for. */
   const toWorld = (clientX: number, clientY: number) => {
@@ -319,11 +321,12 @@ export function RailDiagram(props: {
   /* `passive: false` is the whole point: a wheel listener bound through JSX is
      passive by default, so `preventDefault` is ignored and the page scrolls
      behind the map instead of the map zooming. */
-  const bindWheel = (el: SVGSVGElement) => {
-    svg = el;
-    el.addEventListener("wheel", onWheel, { passive: false });
-    onCleanup(() => el.removeEventListener("wheel", onWheel));
-  };
+  const bindWheel = () =>
+    refWithCleanup<SVGSVGElement>((el) => {
+      svg = el;
+      el.addEventListener("wheel", onWheel, { passive: false });
+      return () => el.removeEventListener("wheel", onWheel);
+    });
 
   /** Fit the whole network, which is also the way back out of a deep zoom. */
   const fit = () => setView(WORLD);
@@ -405,11 +408,11 @@ export function RailDiagram(props: {
 
   return (
     <div
-      ref={watch}
+      ref={watch()}
       class={["relative touch-none overflow-hidden rounded-xl bg-card", props.class ?? ""]}
     >
       <svg
-        ref={bindWheel}
+        ref={bindWheel()}
         viewBox={viewBox()}
         preserveAspectRatio="xMidYMid meet"
         class="size-full cursor-grab select-none active:cursor-grabbing"

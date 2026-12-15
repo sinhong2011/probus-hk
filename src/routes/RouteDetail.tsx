@@ -61,7 +61,7 @@ import {
 import { minute, now } from "~/stores/clock";
 import { distanceM, formatDistance } from "~/lib/geo";
 import { pick, stripStopCode, t, type Lang } from "~/lib/i18n";
-import { routeMetaDescription, routeTitle, usePageHead } from "~/lib/documentHead";
+import { appTitle, routeMetaDescription, routeTitle, usePageHead } from "~/lib/documentHead";
 import {
   lineColour,
   operatorLabel,
