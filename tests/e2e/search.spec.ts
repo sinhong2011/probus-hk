@@ -127,7 +127,7 @@ test("the pill still marks the half you are on after switching", async ({ page }
   expect(onSearch.width).toBeGreaterThan(0);
 
   await plan.click();
-  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page).toHaveURL(/\/plan(\?.*)?$/);
   await expect(plan).toHaveAttribute("data-pill-active", "true");
   await expect(pill).toHaveAttribute("data-ready", "true");
   // The same pill travelling into the other half, not a second one blinking
@@ -159,7 +159,9 @@ test("switching halves does not replay the page entrance", async ({ page }) => {
   const replays = () => page.evaluate(() => (window as unknown as { __replays: number }).__replays);
 
   await page.locator('[role="tab"][href="/plan"]').click();
-  await expect(page).toHaveURL(/\/plan$/);
+  // The planner names its starting end in the address as soon as it is up
+  // (`?from=me`), so the path is what is being waited for, not the query.
+  await expect(page).toHaveURL(/\/plan(\?.*)?$/);
   await page.locator('[role="tab"][href="/search"]').click();
   await expect(page).toHaveURL(/\/search$/);
   expect(await replays()).toBe(0);

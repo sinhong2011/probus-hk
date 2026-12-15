@@ -126,10 +126,7 @@ test("a line has a screen of its own, and a station answers both directions", as
     timeout: 15_000,
   });
 
-  await page
-    .getByRole("button", { name: /中環/ })
-    .first()
-    .click();
+  await page.getByRole("button", { name: /中環/ }).first().click();
   await expect(page.getByText(/月台\s*\d/).first()).toBeVisible({ timeout: 15_000 });
 });
 

@@ -3,7 +3,7 @@ import { Show } from "solid-js";
 import { Page } from "~/components/Layout";
 import { StopPreview } from "~/components/StopPreview";
 import { useDb } from "~/data/context";
-import { stopMetaDescription, stopTitle, usePageHead } from "~/lib/documentHead";
+import { appTitle, stopMetaDescription, stopTitle, usePageHead } from "~/lib/documentHead";
 import { pick, t } from "~/lib/i18n";
 import { NotFound } from "~/routes/NotFound";
 import { settings } from "~/stores/settings";

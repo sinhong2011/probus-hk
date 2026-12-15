@@ -135,9 +135,10 @@ test("remote sync opens WebDAV and S3 fields from settings", async ({ page }) =>
 
   await page.getByRole("button", { name: /遠端同步/ }).click();
   await expect(page.getByRole("heading", { name: "遠端同步" })).toBeVisible();
+  // The nested sheet's own scrim, named outright: portals are not mounted in
+  // a promised order, so "the last overlay" is not always the one on top.
   await page
-    .locator("[data-drawer-overlay]")
-    .last()
+    .locator("[data-drawer-overlay][data-drawer-nested]")
     .click({ position: { x: 8, y: 8 } });
   await expect(page.getByRole("heading", { name: "遠端同步" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "設定" })).toBeVisible();

@@ -1,6 +1,7 @@
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
+import { refWithCleanup } from "~/lib/refs";
 
 export type SwipeSide = "leading" | "trailing";
 
@@ -36,17 +37,18 @@ export function SwipeActions(props: {
   const [trailingW, setTrailingW] = createSignal(0, { ownedWrite: true });
   const [leadingW, setLeadingW] = createSignal(0, { ownedWrite: true });
 
-  const watch = (set: (n: number) => void) => (el: HTMLElement) => {
-    const measure = () => set(el.offsetWidth);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    onCleanup(() => {
-      observer.disconnect();
-      set(0);
+  const watch = (set: (n: number) => void) =>
+    refWithCleanup<HTMLElement>((el) => {
+      const measure = () => set(el.offsetWidth);
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+        set(0);
+      };
     });
-  };
 
   createEffect(
     () => [props.open, trailingW(), leadingW(), dragging()] as const,
@@ -187,13 +189,14 @@ export function SwipeActions(props: {
     suppressClick = false;
   };
 
-  const watchFace = (el: HTMLElement) => {
-    face = el;
-    // Capture, because the row's own link navigates in the target phase -
-    // a bubble listener would close the swipe and still follow the route.
-    el.addEventListener("click", onClick, true);
-    onCleanup(() => el.removeEventListener("click", onClick, true));
-  };
+  const watchFace = () =>
+    refWithCleanup<HTMLElement>((el) => {
+      face = el;
+      // Capture, because the row's own link navigates in the target phase -
+      // a bubble listener would close the swipe and still follow the route.
+      el.addEventListener("click", onClick, true);
+      return () => el.removeEventListener("click", onClick, true);
+    });
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "ArrowLeft") {
@@ -247,7 +250,7 @@ export function SwipeActions(props: {
         {props.actions}
       </div>
       <div
-        ref={watchFace}
+        ref={watchFace()}
         class="app-swipe-face relative bg-card"
         data-dragging={dragging() ? "" : undefined}
         style={{

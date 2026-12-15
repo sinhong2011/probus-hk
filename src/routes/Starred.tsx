@@ -1,15 +1,6 @@
 import { useLinkProps, useNavigate, useSearch } from "@tanstack/solid-router";
 import Sortable from "sortablejs";
-import {
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  flush,
-  onCleanup,
-  untrack,
-} from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, flush, untrack } from "solid-js";
 import { EmptyState, ScreenTitle, SectionLabel, SpecialTag, StopCode } from "~/components/Chrome";
 import { EtaCountdown } from "~/components/EtaCountdown";
 import { GroupSheet } from "~/components/GroupSheet";
@@ -46,6 +37,7 @@ import { useGeolocation } from "~/stores/geolocation";
 import { now } from "~/stores/clock";
 import { isStopStar, starred, type StarredItem } from "~/stores/starred";
 import { settings, type StarredOrder } from "~/stores/settings";
+import { refWithCleanup } from "~/lib/refs";
 
 /** A question the group sheet is being opened to ask, and what to do with it. */
 interface GroupAsk {
@@ -652,121 +644,122 @@ export default function Starred() {
     },
   );
 
-  const sortableGrid = (el: HTMLDivElement) => {
-    /*
-     * Where inside the card the finger picked it up. The preview keeps
-     * this grip point, so release point minus grip is where the rider
-     * last saw the card - the place the drop settle has to start from.
-     */
-    let grip = { x: 0, y: 0 };
-    const pointOf = (raw: Event | undefined) => {
-      if (!raw) return null;
-      const source = "changedTouches" in raw ? (raw as TouchEvent).changedTouches[0] : raw;
-      const at = source as { clientX?: number; clientY?: number } | undefined;
-      return at?.clientX !== undefined && at?.clientY !== undefined
-        ? { x: at.clientX, y: at.clientY }
-        : null;
-    };
+  const sortableGrid = () =>
+    refWithCleanup<HTMLDivElement>((el) => {
+      /*
+       * Where inside the card the finger picked it up. The preview keeps
+       * this grip point, so release point minus grip is where the rider
+       * last saw the card - the place the drop settle has to start from.
+       */
+      let grip = { x: 0, y: 0 };
+      const pointOf = (raw: Event | undefined) => {
+        if (!raw) return null;
+        const source = "changedTouches" in raw ? (raw as TouchEvent).changedTouches[0] : raw;
+        const at = source as { clientX?: number; clientY?: number } | undefined;
+        return at?.clientX !== undefined && at?.clientY !== undefined
+          ? { x: at.clientX, y: at.clientY }
+          : null;
+      };
 
-    const sorter = Sortable.create(el, {
-      group: "starred",
-      handle: "[data-drag-handle]",
-      draggable: "[data-star-id]",
-      filter: "[data-held]",
-      disabled: !untrack(manual),
-      animation: 250,
-      easing: "cubic-bezier(0.25, 1, 0.4, 1)",
-      // Cards give way once the preview is two-thirds over them, rather
-      // than demanding a full eclipse before anything moves.
-      swapThreshold: 0.65,
-      // Sortable's own drag preview on every input, not the browser's
-      // native HTML5 image: consistent, and it can be styled as a lift.
-      forceFallback: true,
-      fallbackOnBody: true,
-      fallbackClass: "app-lift",
-      ghostClass: "app-drag-ghost",
-      onStart: (evt) => {
-        // Keep this row's leading grip showing so the handle stays under
-        // the finger; close any other row that was open.
-        const id = (evt.item as HTMLElement).dataset.starId;
-        setOpenStar((cur) => (cur && cur.id === id && cur.side === "leading" ? cur : null));
-        const at = pointOf((evt as { originalEvent?: Event }).originalEvent);
-        const rect = evt.item.getBoundingClientRect();
-        grip = at ? { x: at.x - rect.left, y: at.y - rect.top } : { x: 0, y: 0 };
-      },
-      onEnd: (evt) => {
-        const item = evt.item as HTMLElement;
-        const id = item.dataset.starId;
+      const sorter = Sortable.create(el, {
+        group: "starred",
+        handle: "[data-drag-handle]",
+        draggable: "[data-star-id]",
+        filter: "[data-held]",
+        disabled: !untrack(manual),
+        animation: 250,
+        easing: "cubic-bezier(0.25, 1, 0.4, 1)",
+        // Cards give way once the preview is two-thirds over them, rather
+        // than demanding a full eclipse before anything moves.
+        swapThreshold: 0.65,
+        // Sortable's own drag preview on every input, not the browser's
+        // native HTML5 image: consistent, and it can be styled as a lift.
+        forceFallback: true,
+        fallbackOnBody: true,
+        fallbackClass: "app-lift",
+        ghostClass: "app-drag-ghost",
+        onStart: (evt) => {
+          // Keep this row's leading grip showing so the handle stays under
+          // the finger; close any other row that was open.
+          const id = (evt.item as HTMLElement).dataset.starId;
+          setOpenStar((cur) => (cur && cur.id === id && cur.side === "leading" ? cur : null));
+          const at = pointOf((evt as { originalEvent?: Event }).originalEvent);
+          const rect = evt.item.getBoundingClientRect();
+          grip = at ? { x: at.x - rect.left, y: at.y - rect.top } : { x: 0, y: 0 };
+        },
+        onEnd: (evt) => {
+          const item = evt.item as HTMLElement;
+          const id = item.dataset.starId;
 
-        // The visual order at the moment of the drop, over every section.
-        const ids = [...document.querySelectorAll<HTMLElement>("[data-star-id]")]
-          .map((card) => card.dataset.starId)
-          .filter((value): value is string => Boolean(value));
+          // The visual order at the moment of the drop, over every section.
+          const ids = [...document.querySelectorAll<HTMLElement>("[data-star-id]")]
+            .map((card) => card.dataset.starId)
+            .filter((value): value is string => Boolean(value));
 
-        // Hand the DOM back before the store speaks: Sortable's move is
-        // undone so Solid's list model and the document agree, then the
-        // render replays the move from the data.
-        const from = evt.from as HTMLElement;
-        const siblings = [...from.children].filter((child) => child !== item);
-        from.insertBefore(item, siblings[evt.oldIndex ?? 0] ?? null);
+          // Hand the DOM back before the store speaks: Sortable's move is
+          // undone so Solid's list model and the document agree, then the
+          // render replays the move from the data.
+          const from = evt.from as HTMLElement;
+          const siblings = [...from.children].filter((child) => child !== item);
+          from.insertBefore(item, siblings[evt.oldIndex ?? 0] ?? null);
 
-        if (!id) return;
-        /*
-         * Rendered from the mirror in the same task as the drop - flushed,
-         * so the DOM below is already the new order - while the collection
-         * write catches up on its own schedule. Without the mirror there
-         * was a painted frame of the old order between the two.
-         */
-        setHandOrder(ids);
-        flush();
-        starred.adopt(ids);
+          if (!id) return;
+          /*
+           * Rendered from the mirror in the same task as the drop - flushed,
+           * so the DOM below is already the new order - while the collection
+           * write catches up on its own schedule. Without the mirror there
+           * was a painted frame of the old order between the two.
+           */
+          setHandOrder(ids);
+          flush();
+          starred.adopt(ids);
 
-        /*
-         * The settle. Sortable's preview vanishes on release and the card
-         * would simply appear in its slot; instead the rendered card is
-         * played from where the preview was let go - release point minus
-         * the grip - into rest, shedding the lift on the way. Individual
-         * transform properties, so nothing else on the card is disturbed.
-         * Measured now, synchronously: the flush above has already put the
-         * card in its final slot.
-         */
-        const released = pointOf((evt as { originalEvent?: Event }).originalEvent);
-        if (!released || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        {
-          const card = [...document.querySelectorAll<HTMLElement>("[data-star-id]")].find(
-            (node) => node.dataset.starId === id,
-          );
-          if (!card) return;
-          const rest = card.getBoundingClientRect();
-          const dx = released.x - grip.x - rest.left;
-          const dy = released.y - grip.y - rest.top;
-          if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
-          card.animate(
-            [
-              {
-                translate: `${dx}px ${dy}px`,
-                scale: "1.03",
-                rotate: "-0.5deg",
-                boxShadow: "0 12px 32px rgb(0 0 0 / 0.22)",
-              },
-              {
-                translate: "0px 0px",
-                scale: "1",
-                rotate: "0deg",
-                boxShadow: "0 0 0 rgb(0 0 0 / 0)",
-              },
-            ],
-            { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-          );
-        }
-      },
+          /*
+           * The settle. Sortable's preview vanishes on release and the card
+           * would simply appear in its slot; instead the rendered card is
+           * played from where the preview was let go - release point minus
+           * the grip - into rest, shedding the lift on the way. Individual
+           * transform properties, so nothing else on the card is disturbed.
+           * Measured now, synchronously: the flush above has already put the
+           * card in its final slot.
+           */
+          const released = pointOf((evt as { originalEvent?: Event }).originalEvent);
+          if (!released || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          {
+            const card = [...document.querySelectorAll<HTMLElement>("[data-star-id]")].find(
+              (node) => node.dataset.starId === id,
+            );
+            if (!card) return;
+            const rest = card.getBoundingClientRect();
+            const dx = released.x - grip.x - rest.left;
+            const dy = released.y - grip.y - rest.top;
+            if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+            card.animate(
+              [
+                {
+                  translate: `${dx}px ${dy}px`,
+                  scale: "1.03",
+                  rotate: "-0.5deg",
+                  boxShadow: "0 12px 32px rgb(0 0 0 / 0.22)",
+                },
+                {
+                  translate: "0px 0px",
+                  scale: "1",
+                  rotate: "0deg",
+                  boxShadow: "0 0 0 rgb(0 0 0 / 0)",
+                },
+              ],
+              { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+            );
+          }
+        },
+      });
+      sorters.add(sorter);
+      return () => {
+        sorters.delete(sorter);
+        sorter.destroy();
+      };
     });
-    sorters.add(sorter);
-    onCleanup(() => {
-      sorters.delete(sorter);
-      sorter.destroy();
-    });
-  };
 
   /*
    * A pinned card's place in the list is not the hand-arranged one, so it
@@ -964,7 +957,7 @@ export default function Starred() {
             fallback={<EmptyState title={t("nothingInFilter", lang())} />}
           >
             <Show when={listed().length > 0}>
-              <RowCard ref={sortableGrid}>
+              <RowCard ref={sortableGrid()}>
                 <For each={listed()}>{(entry) => rowFor(entry)}</For>
               </RowCard>
             </Show>
@@ -972,7 +965,7 @@ export default function Starred() {
             <Show when={resting().length > 0}>
               <Section>
                 <SectionLabel>{t("notRunning", lang())}</SectionLabel>
-                <RowCard ref={sortableGrid}>
+                <RowCard ref={sortableGrid()}>
                   <For each={resting()}>{(entry) => rowFor(entry)}</For>
                 </RowCard>
               </Section>

@@ -1,4 +1,4 @@
-import { useLinkProps, useNavigate, useSearch } from "@tanstack/solid-router";
+import { useLinkProps, useNavigate, useRouter, useSearch } from "@tanstack/solid-router";
 import { For, Show, createEffect, createMemo, createSignal, lazy } from "solid-js";
 import {
   Card,
@@ -541,9 +541,18 @@ export default function Plan() {
    * every reconsidered end is not a page of history.
    */
   const navigate = useNavigate();
+  /*
+   * Whether the address still names this screen. Leaving it is a transition:
+   * the planner stays mounted for a beat after a tab is tapped, and an end
+   * settling in that beat - the position fix arriving - wrote `/plan?from=me`
+   * over the screen the rider had asked for, and took them back.
+   */
+  const router = useRouter();
+  const stillHere = () => router.latestLocation.pathname === "/plan";
   createEffect(
     () => ({ a: endName(from()), b: endName(to()) }),
     ({ a, b }) => {
+      if (!stillHere()) return;
       if ((search().from ?? undefined) === a && (search().to ?? undefined) === b) return;
       void navigate({
         to: "/plan",
@@ -569,6 +578,7 @@ export default function Plan() {
       return index > 0 ? index : undefined;
     },
     (index) => {
+      if (!stillHere()) return;
       if ((search().j ?? undefined) === index) return;
       // An address naming a choice keeps it until there is a list to choose
       // from; stripping it while the answer is still being worked out - the

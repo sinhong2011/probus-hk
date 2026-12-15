@@ -367,9 +367,10 @@ export function Segmented<T extends string | number>(props: {
               ]}
             >
               <span class="flex h-full items-center justify-center">
-                <Show when={option.Icon} fallback={option.label}>
-                  {(Icon) => Icon()({ size: 14 })}
-                </Show>
+                {/* A plain branch rather than `Show`: calling `Show`'s
+                    accessor inside its child function is an untracked read,
+                    which Solid 2 warns about on every render. */}
+                {option.Icon ? option.Icon({ size: 14 }) : option.label}
               </span>
             </button>
           );
