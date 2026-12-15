@@ -8,7 +8,7 @@ import { sheets } from "~/stores/sheets";
 import { trail } from "~/stores/trail";
 
 /**
- * The rest of the phone's navigation, as a sheet.
+ * The rest of the phone's navigation, as a side panel.
  *
  * A thumb reaches five things comfortably at the foot of a 390px screen, and
  * the bar was asking it to reach six. The screens a rider lives in - nearby,
@@ -34,17 +34,33 @@ export function MoreSheet(props: { lang: Lang }) {
     void navigate({ to: href });
   };
 
+  /*
+   * A full-height panel from the side, not a sheet from the foot. A sheet
+   * rose over the tab bar it was opened from, so the bar had to withdraw -
+   * which read as the bar vanishing - and the page scaled back behind it
+   * while the bar, outside the scaled wrapper, stayed put: two layers moving
+   * apart. A panel covers the screen top to bottom, so the bar simply rests
+   * under the scrim with everything else, and nothing behind is scaled.
+   */
   return (
     <Drawer
       open={sheets.moreOpen()}
       onClose={() => sheets.closeMore()}
       modal
+      side="right"
+      scaleBackground={false}
       label={t("more", props.lang)}
-      /* Above the search dial sheet at z-40 while the tab bar stays pressable
-         under that dial. */
-      class="z-50 sm:max-w-[32rem]"
+      /* Above the search dial sheet at z-40. Clear of the notch and the home
+         indicator: the panel runs the full height of the window. */
+      class="z-50 pt-[calc(var(--spacing-safe-top)+0.5rem)] pb-[calc(var(--spacing-safe-bottom)+0.5rem)]"
     >
-      <nav aria-label={t("more", props.lang)} class="py-1.5">
+      <h2 class="shrink-0 px-4 pt-4 pb-2 text-base font-medium text-foreground">
+        {t("more", props.lang)}
+      </h2>
+      <nav
+        aria-label={t("more", props.lang)}
+        class="app-scroll min-h-0 grow touch-pan-y overflow-y-auto overscroll-contain py-1.5"
+      >
         <DrawerRows>
           <For each={places}>
             {(place) => (

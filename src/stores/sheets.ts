@@ -39,7 +39,7 @@ const [rangeNested, setRangeNested] = createSignal(false, { ownedWrite: true });
 
 /*
  * How many modal drawers are up anywhere in the app. The phone tab bar hides
- * while this is non-zero - sort on starred, range on nearby, more, settings,
+ * while this is non-zero - sort on starred, range on nearby, settings,
  * and every other modal sheet, nested ones included.
  */
 const [modalDepth, setModalDepth] = createSignal(0);
@@ -56,8 +56,11 @@ export const sheets = {
   popModal() {
     setModalDepth((depth) => Math.max(0, depth - 1));
   },
-  /** Whether a modal sheet has replaced the phone tab bar. */
-  phoneBarHidden: () => modalDepth() > 0 || moreOpen() || settingsOpen() || rangeOpen(),
+  /**
+   * Whether a modal sheet has replaced the phone tab bar. Not "more": that
+   * is a full-height side panel, and the bar rests under its scrim instead.
+   */
+  phoneBarHidden: () => modalDepth() > 0 || settingsOpen() || rangeOpen(),
 
   openSettings() {
     // One sheet at a time: settings called from the "more" menu replaces it.
