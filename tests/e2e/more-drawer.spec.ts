@@ -8,34 +8,41 @@ test.beforeEach(async ({ page }) => {
 const ROUTES = ["/", "/starred", "/search", "/rail", "/notices"] as const;
 
 for (const route of ROUTES) {
-  test(`more drawer hides the bottom tab bar on ${route}`, async ({ page }) => {
+  test(`more opens a full-height panel over a tab bar that stays put on ${route}`, async ({
+    page,
+  }) => {
     await page.goto(route);
     await expect(page.getByRole("button", { name: "更多" })).toBeVisible({ timeout: 10_000 });
 
     const phoneBar = page.locator("nav.lg\\:hidden").first();
     await expect(phoneBar).toBeVisible();
+    const barBefore = await phoneBar.boundingBox();
 
     await page.getByRole("button", { name: "更多" }).click();
-    await expect(page.getByRole("dialog", { name: "更多" })).toBeVisible();
+    const panel = page.getByRole("dialog", { name: "更多" });
+    await expect(panel).toBeVisible();
 
+    // A panel from the side, top to bottom of the window - not a sheet
+    // rising from the foot over the bar.
     await expect
-      .poll(async () => phoneBar.evaluate((el) => el.classList.contains("hidden")))
+      .poll(async () => {
+        const box = await panel.boundingBox();
+        const vh = page.viewportSize()!.height;
+        return box !== null && box.y <= 1 && box.y + box.height >= vh - 1 && box.x > 0;
+      })
       .toBe(true);
 
-    await expect
-      .poll(async () =>
-        phoneBar.evaluate((el) => {
-          const rect = el.getBoundingClientRect();
-          return Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
-        }),
-      )
-      .toBe(0);
+    // The bar neither withdraws nor moves, and the page behind is not
+    // scaled away from it.
+    expect(await phoneBar.evaluate((el) => el.classList.contains("hidden"))).toBe(false);
+    expect(await phoneBar.boundingBox()).toEqual(barBefore);
+    expect(
+      await page.locator("[data-drawer-wrapper]").evaluate((el) => getComputedStyle(el).transform),
+    ).toBe("none");
 
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog", { name: "更多" })).toBeHidden();
-    await expect
-      .poll(async () => phoneBar.evaluate((el) => !el.classList.contains("hidden")))
-      .toBe(true);
+    await expect(panel).toBeHidden();
+    expect(await phoneBar.boundingBox()).toEqual(barBefore);
   });
 }
 
