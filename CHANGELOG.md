@@ -4,6 +4,13 @@ Kept by [release-please](https://github.com/googleapis/release-please) from the
 commits on `main`. The entry below was written by hand to open the file; every
 entry after it is generated.
 
+## [0.7.0](https://github.com/sinhong2011/probus-hk/compare/v0.6.3...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* move to the stable Solid 2.0.5 stack ([#50](https://github.com/sinhong2011/probus-hk/issues/50)) ([785a14a](https://github.com/sinhong2011/probus-hk/commit/785a14a26efeaab07fec4aaa28bfe4b00c17a067))
+
 ## [0.6.3](https://github.com/sinhong2011/probus-hk/compare/v0.6.2...v0.6.3) (2026-09-15)
 
 
