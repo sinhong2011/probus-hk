@@ -4,6 +4,13 @@ Kept by [release-please](https://github.com/googleapis/release-please) from the
 commits on `main`. The entry below was written by hand to open the file; every
 entry after it is generated.
 
+## [0.7.1](https://github.com/sinhong2011/probus-hk/compare/v0.7.0...v0.7.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* open "more" as a full-height side panel over a tab bar that stays put ([#52](https://github.com/sinhong2011/probus-hk/issues/52)) ([7c1fad1](https://github.com/sinhong2011/probus-hk/commit/7c1fad16796c2feeea4c2b19462253d5391a83f7))
+
 ## [0.7.0](https://github.com/sinhong2011/probus-hk/compare/v0.6.3...v0.7.0) (2026-12-15)
 
 
