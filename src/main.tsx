@@ -2,6 +2,7 @@ import { render } from "@solidjs/web";
 import "./app.css";
 import { App } from "./app";
 import { whenIdle } from "./lib/idle";
+import { healViewportOnIos } from "./lib/viewportHeal";
 
 /*
  * `navigator.standalone` exists on iOS Safari and nowhere else, and is true
@@ -12,6 +13,9 @@ import { whenIdle } from "./lib/idle";
 if ((navigator as Navigator & { standalone?: boolean }).standalone) {
   document.documentElement.dataset.iosStandalone = "";
 }
+
+// iOS leaves the viewport short after its keyboard; see the module.
+healViewportOnIos();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root is missing from index.html");
