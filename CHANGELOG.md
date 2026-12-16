@@ -4,6 +4,13 @@ Kept by [release-please](https://github.com/googleapis/release-please) from the
 commits on `main`. The entry below was written by hand to open the file; every
 entry after it is generated.
 
+## [0.7.2](https://github.com/sinhong2011/probus-hk/compare/v0.7.1...v0.7.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* keep the tab bar still under the "more" panel on iPhone Safari ([#54](https://github.com/sinhong2011/probus-hk/issues/54)) ([c47ac3b](https://github.com/sinhong2011/probus-hk/commit/c47ac3b8395974dc47a49c54de42050a9260352a))
+
 ## [0.7.1](https://github.com/sinhong2011/probus-hk/compare/v0.7.0...v0.7.1) (2026-12-15)
 
 
