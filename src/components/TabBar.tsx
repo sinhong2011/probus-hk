@@ -16,6 +16,7 @@ import { AppMark } from "./AppMark";
 import { Segmented } from "./Chrome";
 import { MoreSheet } from "./MoreSheet";
 import { SlidingPill } from "./SlidingPill";
+import { TabBar as AshTabBar, TabBarItem } from "./ui/tab-bar";
 import { sheets } from "~/stores/sheets";
 import {
   StarIcon,
@@ -155,15 +156,18 @@ function PhoneBar(props: { lang: Lang; isActive: (href: string) => boolean }) {
      peeking around a scrim only says "you cannot press this". */
   const sheetUp = () => sheets.phoneBarHidden();
 
+  /* AshlarUI's bar (see ./ui/tab-bar), pinned to the foot of the window and
+     glassed over the live content it sits on. */
   return (
-    <nav
+    <AshTabBar
+      indicator
       aria-label={t("navigation", props.lang)}
       aria-hidden={sheetUp() ? "true" : undefined}
       class={[
-        "pb-safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border px-1 pt-2.5 lg:hidden",
+        "app-phone-bar fixed inset-x-0 bottom-0 z-30 bg-transparent lg:hidden",
         // Gone the moment a sheet replaces it - not slid away over a few frames
         // while the drawer is already up, which read as the bar still being there.
-        sheetUp() ? "hidden" : "transition-transform duration-state ease-[var(--ease-spring)]",
+        sheetUp() ? "hidden" : undefined,
       ]}
       style={{
         background: "color-mix(in srgb, var(--background) 94%, transparent)",
@@ -173,75 +177,32 @@ function PhoneBar(props: { lang: Lang; isActive: (href: string) => boolean }) {
         "-webkit-backdrop-filter": "blur(18px)",
       }}
     >
-      <div class="mx-auto flex w-full max-w-[46rem] items-start gap-0.5">
-        <For each={PHONE_TABS}>
-          {(tab) => (
-            <a
-              {...useLinkProps({
-                to: tab.href,
-                ref: (
-                  (owner) => (el: HTMLAnchorElement) =>
-                    current(el, () => props.isActive(tab.href), owner)
-                )(getOwner()),
-              })}
-              class={[
-                "app-press relative flex h-12 min-w-0 flex-1 flex-col items-center justify-start gap-[5px] transition-colors duration-state",
-                {
-                  "text-primary": props.isActive(tab.href),
-                  "text-subtle-foreground": !props.isActive(tab.href),
-                },
-              ]}
-            >
-              <span
-                class={[
-                  "flex items-center justify-center rounded-xl transition-transform duration-state ease-[var(--ease-spring)]",
-                  { "scale-110": props.isActive(tab.href) },
-                ]}
-              >
-                <tab.Icon size={19} />
-              </span>
-              <span
-                class={[
-                  "truncate text-[0.69rem]",
-                  {
-                    "font-bold": props.isActive(tab.href),
-                    "font-semibold": !props.isActive(tab.href),
-                  },
-                ]}
-              >
-                {t(tab.label, props.lang)}
-              </span>
-            </a>
-          )}
-        </For>
-
-        <button
-          type="button"
-          onClick={() => sheets.openMore()}
-          aria-expanded={sheets.moreOpen() ? "true" : "false"}
-          aria-current={moreActive() ? "page" : "false"}
-          class={[
-            "app-press relative flex h-12 min-w-0 flex-1 flex-col items-center justify-start gap-[5px] transition-colors duration-state",
-            {
-              "text-primary": moreActive(),
-              "text-subtle-foreground": !moreActive(),
-            },
-          ]}
-        >
-          <span
-            class={[
-              "flex items-center justify-center rounded-xl transition-transform duration-state ease-[var(--ease-spring)]",
-              { "scale-110": moreActive() },
-            ]}
-          >
-            <MoreIcon size={19} />
-          </span>
-          <span class={["truncate text-[0.69rem]", moreActive() ? "font-bold" : "font-semibold"]}>
-            {t("more", props.lang)}
-          </span>
-        </button>
-      </div>
-    </nav>
+      <For each={PHONE_TABS}>
+        {(tab) => (
+          <TabBarItem
+            as="a"
+            {...(useLinkProps({
+              to: tab.href,
+              ref: (
+                (owner) => (el: HTMLAnchorElement) =>
+                  current(el, () => props.isActive(tab.href), owner)
+              )(getOwner()),
+            }) as JSX.HTMLAttributes<HTMLElement>)}
+            active={props.isActive(tab.href)}
+            icon={<tab.Icon size={19} />}
+            label={t(tab.label, props.lang)}
+          />
+        )}
+      </For>
+      <TabBarItem
+        onClick={() => sheets.openMore()}
+        aria-expanded={sheets.moreOpen() ? "true" : "false"}
+        aria-current={moreActive() ? "page" : "false"}
+        active={moreActive()}
+        icon={<MoreIcon size={19} />}
+        label={t("more", props.lang)}
+      />
+    </AshTabBar>
   );
 }
 

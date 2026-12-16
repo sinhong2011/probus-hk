@@ -59,7 +59,7 @@ test("a page transition leaves nothing behind that could trap fixed children", a
   // opacity left applied would make the shell the containing block for every
   // fixed element under it, which is how a sticky keypad ends up in the wrong
   // place.
-  const shell = page.locator("div.mx-auto.w-full").first();
+  const shell = page.locator("[data-page-shell]");
   await expect
     .poll(async () => shell.evaluate((el) => getComputedStyle(el).transform), { timeout: 10_000 })
     .toBe("none");
