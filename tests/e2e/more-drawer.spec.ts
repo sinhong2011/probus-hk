@@ -39,10 +39,19 @@ for (const route of ROUTES) {
     expect(
       await page.locator("[data-drawer-wrapper]").evaluate((el) => getComputedStyle(el).transform),
     ).toBe("none");
+    // The page is held by overflow, not by fixing the body in place: on an
+    // iPhone a fixed body brings Safari's toolbar back and moves the bar.
+    expect(await page.evaluate(() => document.body.style.position)).toBe("");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
+      "hidden",
+    );
 
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     expect(await phoneBar.boundingBox()).toEqual(barBefore);
+    expect(
+      await page.evaluate(() => document.documentElement.classList.contains("app-panel-locked")),
+    ).toBe(false);
   });
 }
 

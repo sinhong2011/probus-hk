@@ -728,6 +728,12 @@ textarea:focus-visible {
     overflow: hidden;
   }
 
+  /* Set while a side panel is up; see `Drawer`. Overflow alone, not height:
+     the page keeps its length and its place, and Safari its toolbar. */
+  html.app-panel-locked {
+    overflow: hidden;
+  }
+
   /*
    * Set while something owns the whole window - the route map opened out. At
    * every width, unlike `app-fill`: a phone is where a map is opened out most.
