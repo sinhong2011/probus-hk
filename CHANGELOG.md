@@ -4,6 +4,13 @@ Kept by [release-please](https://github.com/googleapis/release-please) from the
 commits on `main`. The entry below was written by hand to open the file; every
 entry after it is generated.
 
+## [0.7.3](https://github.com/sinhong2011/probus-hk/compare/v0.7.2...v0.7.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* AshlarUI tab bar, and a viewport iOS leaves short after its keyboard ([#56](https://github.com/sinhong2011/probus-hk/issues/56)) ([3c863b4](https://github.com/sinhong2011/probus-hk/commit/3c863b44535483c8ef946a2e28ce4cb88c68a1db))
+
 ## [0.7.2](https://github.com/sinhong2011/probus-hk/compare/v0.7.1...v0.7.2) (2026-12-16)
 
 
