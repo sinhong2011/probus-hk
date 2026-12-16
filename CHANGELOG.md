@@ -4,6 +4,13 @@ Kept by [release-please](https://github.com/googleapis/release-please) from the
 commits on `main`. The entry below was written by hand to open the file; every
 entry after it is generated.
 
+## [0.7.4](https://github.com/sinhong2011/probus-hk/compare/v0.7.3...v0.7.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* heal iOS viewport on pages with no room to scroll ([#58](https://github.com/sinhong2011/probus-hk/issues/58)) ([5cc9464](https://github.com/sinhong2011/probus-hk/commit/5cc94649371f7b9985fa0fa633ac7620be7f6c67))
+
 ## [0.7.3](https://github.com/sinhong2011/probus-hk/compare/v0.7.2...v0.7.3) (2026-12-16)
 
 
