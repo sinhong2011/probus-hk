@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { createEffect, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Drawer as Sheet, type SnapPoint } from "@sinhong2011/solid-drawer";
 
@@ -242,6 +242,26 @@ export function Drawer(props: DrawerProps) {
   // roots rather than one root with a flag.
   const Root = props.nested ? Sheet.NestedRoot : Sheet.Root;
 
+  /*
+   * A side panel pins the page by refusing it overflow, not the drawer's own
+   * way. The drawer fixes the body in place at its scroll offset, and on
+   * Safari for iPhone a body that stops being a tall scrolling document
+   * brings the collapsed toolbar back: the window shortens under the panel
+   * and the tab bar, fixed to its foot, jumps up with it - the one thing the
+   * panel was meant to leave still. Overflow hidden on the root keeps the
+   * document its height and the toolbar where it was.
+   */
+  const panelLock = () => Boolean(props.modal) && right();
+  createEffect(
+    () => panelLock() && props.open,
+    (on) => {
+      if (!on) return;
+      const root = document.documentElement;
+      root.classList.add("app-panel-locked");
+      return () => root.classList.remove("app-panel-locked");
+    },
+  );
+
   return (
     <Root
       open={props.open}
@@ -271,6 +291,7 @@ export function Drawer(props: DrawerProps) {
       activeSnapPoint={active()}
       onActiveSnapPointChange={onActive}
       shouldScaleBackground={props.modal && props.scaleBackground !== false}
+      disablePreventScroll={panelLock()}
     >
       <Show when={!props.within} fallback={sheet()}>
         <Sheet.Portal>{sheet()}</Sheet.Portal>
